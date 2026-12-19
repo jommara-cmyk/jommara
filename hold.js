@@ -4,6 +4,8 @@
 var HD={doc:null,ts:null,dirty:0,pg:"ov",cur:null,per:"all",pf:"",pt:"",st:"",err:"",busy:0,again:0,t:0,tmp:null,cb:null,uid:null,ready:0,txf:""};
 var HDC=["#0F766E","#B45309","#4F46E5","#BE123C","#7C3AED","#0369A1","#78350F","#15803D","#C2410C","#475569"];
 if(typeof MI=="object"){MI.hold="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01";MI.hdset="M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z";MI.hdlock="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4";MI.hdplus="M12 5v14M5 12h14"}
+/* القسم لحساب المالك فقط (talrowasi@gmail.com)، والخادم يمنع غيره أيضاً عبر سياسات hold_doc */
+function hdOwnerOK(){return!!(typeof me=="object"&&me&&(String(me.email||"").toLowerCase()=="talrowasi@gmail.com"||me.uid=="afd04eb5-729b-48b9-a298-d12added7350"))}
 function hdU(){return(typeof me=="object"&&me&&me.uid)||""}
 function hdK(){return"jm_hold_"+hdU()}
 function hdId(p){return p+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3)}
@@ -165,7 +167,7 @@ if(!row){HD.doc=hdFix(HD.doc||(loc&&loc.d)||{});HD.ts=null;HD.st="";hdInv();hdR(
 if(!force&&loc&&loc.dirty&&loc.ts===row.updated_at){HD.doc=hdFix(loc.d);HD.ts=row.updated_at;HD.st="";hdInv();hdR();hdSave();return}
 var mig=row.data&&row.data.v!=2;if(mig)hdBak(row.data);HD.doc=hdFix(row.data);HD.ts=row.updated_at;HD.dirty=0;HD.st="ok";hdInv();hdCache();hdR();if(mig){hdSave();toast("تم ترقية القابضة للنظام الجديد، وبياناتك كلها انتقلت")}}).catch(function(){HD.ready=1;HD.err="off";HD.st="";if(!HD.doc)HD.doc=hdNew();hdInv();hdR()})}
 function hdR(){if(typeof view=="undefined"||view!="hold")return;var y=0;try{y=window.pageYOffset||0}catch(e){}render();try{window.scrollTo(0,y)}catch(e){}}
-function holdOpen(){if(!isTam())return;try{closeMenu()}catch(e){}HD.pg="auto";HD.cur=null;HD.ready=0;if(HD.uid!==hdU()){HD.uid=hdU();HD.doc=null;HD.ts=null;HD.dirty=0}
+function holdOpen(){if(!hdOwnerOK())return;try{closeMenu()}catch(e){}HD.pg="auto";HD.cur=null;HD.ready=0;if(HD.uid!==hdU()){HD.uid=hdU();HD.doc=null;HD.ts=null;HD.dirty=0}
 if(!HD.doc){var c=hdLocal();if(c){if(c.d&&c.d.v!=2)hdBak(c.d);HD.doc=hdFix(c.d);HD.ts=c.ts;HD.dirty=c.dirty?1:0;hdInv()}}
 view="hold";render();try{window.scrollTo(0,0)}catch(e){}hdLoad()}
 function hdBack(){if(HD.pg=="cod"){HD.pg="co"}else if(HD.pg=="ivd"){HD.pg="iv"}else if(HD.pg=="skd"){HD.pg="sk"}else{navUp();return}HD.cur=null;hdR();try{window.scrollTo(0,0)}catch(e){}}
